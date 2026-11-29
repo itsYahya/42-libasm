@@ -1,0 +1,23 @@
+
+services:
+  libasm:
+    image: debian:bookworm-slim
+    container_name: libasm
+    platform: linux/amd64
+
+    working_dir: /workspace
+
+    volumes:
+      - ./workspace:/workspace
+
+    stdin_open: true
+    tty: true
+
+    cap_add:
+      - SYS_PTRACE
+
+    command: >
+      bash -c "
+        apt-get update &&
+        apt-get install -y nasm gcc make binutils gdb valgrind libc6-dev git vim && exec sleep infinity
+      "
