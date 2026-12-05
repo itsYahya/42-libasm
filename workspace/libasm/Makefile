@@ -1,64 +1,44 @@
+CC = cc
+CFLAGS = -Wall -Wextra -Werror -g
+NASM = nasm
+NASM_FLAGS = -f elf64 -g -F dwarf
+NAME = libasm.a
+TEST_NAME = test_libasm
+BUILD = obj
 
-NAME        = libasm.a
-TEST_NAME   = test_libasm
+HEADERS = includes/libasm.h includes/tests.h
+INC = -Iincludes
 
-NASM        = nasm
-NASM_FLAGS  = -f elf64 -g -F dwarf
+SFILES = ft_strlen ft_strcpy ft_strcmp ft_write ft_read ft_strdup ft_calloc
+OBJS = $(addprefix $(BUILD)/, $(SFILES:=.o))
 
-CC          = gcc
-CFLAGS      = -Wall -Wextra -Werror -g
+TFILES = main test_strlen test_strcpy test_strcmp test_write test_read test_strdup test_calloc
+TEST_SRCS = $(addprefix tests/, $(TFILES:=.c))
 
-AR          = ar
-ARFLAGS     = rcs
+all : $(NAME)
 
-SRC_DIR     = src
-OBJ_DIR     = obj
-INC_DIR     = includes
-TEST_DIR    = tests
-
-SRCS        = $(SRC_DIR)/ft_strlen.s \
-              $(SRC_DIR)/ft_strcpy.s \
-              $(SRC_DIR)/ft_strcmp.s \
-              $(SRC_DIR)/ft_write.s \
-              $(SRC_DIR)/ft_read.s \
-              $(SRC_DIR)/ft_strdup.s
-
-OBJS        = $(SRCS:$(SRC_DIR)/%.s=$(OBJ_DIR)/%.o)
-
-# Build the static library
-all: $(NAME)
-
-$(NAME): $(OBJS)
-	$(AR) $(ARFLAGS) $@ $^
-
-# Create the object directory
-$(OBJ_DIR):
-	mkdir -p $(OBJ_DIR)
-
-# Assemble source files
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.s | $(OBJ_DIR)
+$(BUILD)/%.o : src/%.s
+	mkdir -p $(@D)
 	$(NASM) $(NASM_FLAGS) $< -o $@
 
-# Compile the test program
-$(TEST_NAME): $(TEST_DIR)/main.c $(INC_DIR)/libasm.h $(NAME)
-	$(CC) $(CFLAGS) -I$(INC_DIR) $(TEST_DIR)/main.c -L. -lasm -o $@
+$(NAME) : $(OBJS)
+	ar rcs $(NAME) $(OBJS)
 
-test: $(TEST_NAME)
+$(TEST_NAME) : $(TEST_SRCS) $(HEADERS) $(NAME)
+	$(CC) $(CFLAGS) $(INC) $(TEST_SRCS) -L. -lasm -o $(TEST_NAME)
 
-# Execute the test program
-run: test
+test : $(TEST_NAME)
+
+run : test
 	./$(TEST_NAME)
 
-# Remove object files
 clean:
-	rm -rf $(OBJ_DIR)
+	rm -rf $(BUILD)
 
-# Remove all generated files
 fclean: clean
 	rm -f $(NAME) $(TEST_NAME)
 
-# Rebuild the project
 re: fclean
 	$(MAKE) all
 
-.PHONY: all test run clean fclean re
+.PHONY : re fclean clean all test run
