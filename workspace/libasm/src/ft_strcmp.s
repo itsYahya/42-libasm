@@ -18,3 +18,5 @@ ft_strcmp:
 .done:
     sub eax, edx
     ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits

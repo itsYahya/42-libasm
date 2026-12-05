@@ -16,3 +16,5 @@ ft_strcpy:
 .done:
     mov rax, rdi
     ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
